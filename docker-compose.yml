@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: project18_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  backend:
+    build: ./backend
+    ports: ["8017:8000"]
+    # env 는 common 에서 중앙 관리
+    env_file: ./common/.env
+    environment:
+      # docker 네트워크용 호스트 오버라이드 (common/.env 값보다 우선)
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/project18_db
+      REDIS_HOST: redis
+      PYTHONPATH: /app
+    volumes:
+      - ./backend:/app          # 코드 핫리로드
+      - ./common:/app/common    # 공유 모듈(common) 마운트
+      - uploads_data:/app/uploads  # 업로드 파일 영속화
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    ports: ["5173:5173"]
+    environment:
+      # 브라우저가 직접 접근하므로 호스트(localhost) 기준 백엔드 주소
+      VITE_API_URL: http://localhost:8017
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules       # 컨테이너 node_modules 보존
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  uploads_data:

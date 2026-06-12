@@ -1,0 +1,17 @@
+# env (중앙 관리: common/.env)
+common/.env
+backend/.env
+**/.env
+
+# python
+__pycache__/
+*.pyc
+backend/uploads/
+
+# node
+frontend/node_modules/
+frontend/dist/
+
+# misc
+.DS_Store
+*.log
