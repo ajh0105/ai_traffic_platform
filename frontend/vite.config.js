@@ -2,7 +2,9 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // GitHub Pages: /ai_traffic_platform/ 경로로 배포
+  base: mode === 'production' ? '/ai_traffic_platform/' : '/',
   plugins: [vue()],
   resolve: {
     alias: {
@@ -10,8 +12,8 @@ export default defineConfig({
     },
   },
   server: {
-    host: '0.0.0.0',   // 컨테이너 외부 접근 허용
+    host: '0.0.0.0',
     port: 5173,
-    watch: { usePolling: true },  // Docker 볼륨 환경 HMR 안정화
+    watch: { usePolling: true },
   },
-})
+}))
